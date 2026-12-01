@@ -249,6 +249,39 @@ https://www.sec.gov/files/company_tickers.json          # 全市场 ticker→CIK
 - **股息构成别猜**：`/stocks/{t}/dividend/` 给逐次派息史。FUTU = 2024-12-06 $2.00 特别息 + 2026-04-16 $2.60 年度息 → TTM $2.60、派息率 25.9%。只写 TTM 合计而不查构成，容易把一次性特别息说成常规股息率。
 - 电话会：IR transcript 不可达时用 fool.com（`fool.com/earnings/call-transcripts/{YYYY}/{MM}/{DD}/{slug}/`），管理层对"内地存量客户/资金流出/留存率"的口径只在 Q&A 里（FUTU：Q2'26 累计资产流出占总客户资产 mid-single-digit%、香港留存 >98%、CAC HK$2,600）。
 
+## 2.16 META / 美国超大盘：8-K 财报稿季度三表 + 分部/表外承诺（META 2026-11 实战）
+
+**① 季度主源 = 8-K EX-99.1，不是 stockanalysis**
+
+```
+company_tickers.json → CIK 1326801（META）
+data.sec.gov/submissions/CIK0001326801.json → recent[] 筛 form=='8-K'，filingDate≈财报日
+www.sec.gov/Archives/edgar/data/1326801/{acc去横线}/index.json → 取 EX-99.1 的 name
+```
+
+- 8-K 财报稿一次拿全：单季利润表、资产负债表、现金流量表、分部（Family of Apps / Reality Labs）、Family DAP、广告展示量/单价增速、capex（含融资租赁口径）、SBC、有效税率、稀释 EPS、headcount、下一季/全年指引。
+- **stockanalysis 季度页只有合并数，没有分部**；把合并营收当 FoA 营收、把总成本当 FoA 成本，是最常见的错。分部 KPI 一律回 8-K/10-Q。
+- 若 8-K 表格无 `<table>` 标签（文本排版），去标签逐行读；**先确认列序**（Q3'26 | Q3'25 | 九个月 | 九个月），中概/美股财报稿都可能把「年初至今」列混在同比列里。
+- **季度 YoY 表与 8-K 冲突时以 8-K 为准**：聚合站会做重分类/取 XBRL 口径，与公司新闻稿的 segment/口径可能不同。
+
+**② 10-Q 附注必取四项**
+
+- 经营租赁/融资租赁负债、未开始租赁（uncommenced leases）
+- purchase commitments / cloud compute commitments（表外准债务）
+- 优先股（若有）与回购授权余额
+- 诉讼/税务 contingency
+
+**③ 净债务与 capex 口径**
+
+- 公司定义 capex 常含融资租赁；现金流表 capex 是现金口径。两口径都写，DCF 起点声明用哪个。
+- 净债务 = 短债 + 长债 + 融资租赁 + 经营租赁（资本化）+ 优先股 − 现金及有价证券；先核对长债是否已含租赁，避免重复。
+- 表外承诺给 `承诺 ÷ 年 OCF` 倍数，>2x 在风险章单列「建成即过剩」。
+
+**④ 价格与股本**
+
+- 腾讯 `usMETA` 字段[3] 收盘价、[45] 市值（亿 USD）可用；财报日前后波动大，报告必须写「价格截至」日期。
+- 回购使股本逐季下降，股本数用 10-Q 封面/摊薄 EPS 反推，不要用年初数。
+
 ## 3. 兜底路径
 
 - 指引/事件/分部细节：web_search（如 `"Netflix" guidance revenue operating margin 2026`、`"NFLX" stock drop reason 日期`）

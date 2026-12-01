@@ -46,6 +46,7 @@ https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/ZcfzbAjaxNew?
 - **`stock_yjbb_em(date="20260630")`** 全市场业绩报表——中报窗口首选，一行拿齐：营收/净利同比 + EPS + 每股经营现金流 + 毛利率 + 净资产 + 披露日期。⚠️ "季度环比增长"字段是本报告期环比上一报告期 → 可反推单季：`Q1 = H1 ÷ (1+环比)`（宁德 Q1 净利 207.4 亿、Q2 225.4 亿，Q2 增速 37% < Q1 48% 的放缓信号就是这么拆出来的）
 - **`stock_financial_analysis_indicator(symbol="300750", start_year="2018")`** 全历史指标序列（加权ROE/毛利率/净利率/资产负债率/EPS/每股OCF），中文列名，含最新中报
 - **`stock_fhps_detail_em(symbol="300750")`** 分红送配明细：`现金分红-现金分红比例描述`（"10派69.57元"、"10转8派25.2元"）+ 除权除息日 + 总股本演变，10 期分红一次拿全
+- **东财分红直连（akshare 不可用时的备用）**：`https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_SHAREBONUS_DET&columns=ALL&filter=(SECURITY_CODE%3D%22300750%22)&pageNumber=1&pageSize=10&sortTypes=-1&sortColumns=REPORT_DATE`。`PRETAX_BONUS_RMB` 为**每 10 股**税前派现 → ÷10；TTM 股息 = 最近一期年度 + 最近一期中期（不要只取最新一条），股息率 = TTM 每股派现 ÷ 现价。宁德 2026-11 实测 3.9%。
 
 ## 3. K线与含分红再投手算（A股版）
 
