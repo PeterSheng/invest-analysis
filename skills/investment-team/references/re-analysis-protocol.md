@@ -1,6 +1,6 @@
 # 重析轮协议（同一标的第二次及以后的完整四大师报告）
 
-> 适用：`reports/YYYYMM/公司名/` 里对**已分析过**的标的再写一轮（不是"跟踪"，是"重析"）。
+> 适用：`reports/公司名/YYYYMM/` 里对**已分析过**的标的再写一轮（不是"跟踪"，是"重析"）。
 > 首个完整落地案例：**英伟达 NVDA 2026-11-13**（首轮 08-08 @$223.96 / 3.30 → 重析 @$165.00 / 3.50）。
 > 配套：`references/cyclical-business-modeling.md`（归一化口径）、`references/discount-rate-gap-analysis.md`（双 WACC）、`references/munger-risk-report-playbook.md`（03 报告骨架）。
 

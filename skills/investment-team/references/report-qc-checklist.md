@@ -60,10 +60,10 @@
 ```bash
 git -C ~/hermes-agent-invest fetch origin --quiet
 git -C ~/hermes-agent-invest status --short                     # 有 ?? / M 即未提交
-git -C ~/hermes-agent-invest status --porcelain reports/YYYYMM/ # 只看当月目录的 ??/M
+git -C ~/hermes-agent-invest status --porcelain -- "reports/*/YYYYMM/" # 只看当月目录的 ??/M
 git -C ~/hermes-agent-invest rev-list --count origin/main..HEAD # >0 = 本地未推送
 git -C ~/hermes-agent-invest rev-list --count HEAD..origin/main # >0 = 远端领先，先 pull 再判断
-git -C ~/hermes-agent-invest ls-files reports/YYYYMM/           # 确认文件已纳入版本库
+git -C ~/hermes-agent-invest ls-files "reports/*/YYYYMM/"           # 确认文件已纳入版本库
 ```
 
 - 被问「某月有未推送的报告吗」时，必须同时报三个事实：**untracked 文件、ahead 提交数、behind 提交数**；只跑 `status --short` 会漏掉「已提交未 push」和「远端领先」。

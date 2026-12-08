@@ -38,8 +38,8 @@ copytree 真镜像（`dirs_exist_ok=True` + 删除源中已不存在文件，跳
 7. **隐含增速 bisect 打满边界 = 假解**：上界 0.30 被打满（卡特现价真实隐含 ~45%，脱离网格）→ 禁止发布边界值当收敛解；改列语义为「中性锚定列」——用 (WACC, g_中性) 的自洽 IV 加粗呈现，原文档旧解回滚保留。
 8. **叙述性残留清零，防两类误伤**：①财务数据数字（营收/利润里含同样的 "10%"、"3" 字串）不算残留，只扫叙述语境 token，逐文件计数归类；②衍生语境同步——A 公司隐含增速被其他公司文件引用时（卡特 13.6% 被 ×7 文件引用、海底捞 79 折链 ×6 文件），引用处一起改。替换必须回显命中数：`倍）。` 匹配不上 `倍）**。`（粗体星号吞 old_string）、「凭什么叫/凭什么让」一字之差静默 no-op，都是真实踩过的坑——替换后对新文本跑 PROBE 复核。
 9. **网格函数参数防呆**：敏感性轴传 8.5 而非 0.085 会让整张网格塌成常数且不报错——写回文档前检查网格输出存在离散度（min≠max）。
-10. **变更日志 + 单 commit 推送**：`reports/{YYYYMM}/{日期}_统一参数变更日志.md` 记录口径定义、覆盖面、关键值迁移表；全部改动（报告+引擎+JSON+日志）与 skill 镜像同一个 commit 推送。
+10. **变更日志 + 单 commit 推送**：`reports/_制度与口径/{YYYYMM}/{日期}_统一参数变更日志.md` 记录口径定义、覆盖面、关键值迁移表；全部改动（报告+引擎+JSON+日志）与 skill 镜像同一个 commit 推送。
 
 ## 实战记录
 - **2026-11-03**：统一 WACC=10% / tg=3%（commit cec33c8）。10 处替换（SKILL.md×4、`templates/financial-model-template.py`×1、`references/reverse-dcf-analysis.md`×2、`references/reit-analysis-guide.md`×1、`references/negative-equity-buyback-machine-analysis.md`×1、usage 骨架整段重写×1）全 OK；东鹏骨架按统一口径重算 85.7/156.0/231.5/75.8 实跑吻合；镜像 63 文件含 1 个往轮遗留。
-- **2026-11-04（全量模式）**：repo 层 34 家公司全量重算（commit 4cf726b+02f2d7f，push 099e0a6..02f2d7f）。155 files、+2808/-767；引擎 eval_scen tencent 分支 bugfix（gterm 注入统一 tg）、`tools/unified_param_*.json` 重生成；腾讯 427.4 基准确认、卡特隐含列改中性锚定 13.6%、泉峰 19.0/11.8%、鼎力 13.9%、归创通桥报告内公式复原；变更日志 `reports/202611/2026-11-04_统一参数变更日志.md`。本轮沉淀了上方 Repo 层配方全部 10 条。
+- **2026-11-04（全量模式）**：repo 层 34 家公司全量重算（commit 4cf726b+02f2d7f，push 099e0a6..02f2d7f）。155 files、+2808/-767；引擎 eval_scen tencent 分支 bugfix（gterm 注入统一 tg）、`tools/unified_param_*.json` 重生成；腾讯 427.4 基准确认、卡特隐含列改中性锚定 13.6%、泉峰 19.0/11.8%、鼎力 13.9%、归创通桥报告内公式复原；变更日志 `reports/_制度与口径/202611/2026-11-04_统一参数变更日志.md`。本轮沉淀了上方 Repo 层配方全部 10 条。

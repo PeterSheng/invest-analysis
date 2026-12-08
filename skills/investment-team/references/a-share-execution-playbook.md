@@ -7,14 +7,14 @@
 
 ## 1. 归档查重：必须用 shell，不要信 search_files
 
-- `search_files(pattern="美亚|002690|Meiyad", target="content")` 对中文/正则组合会**静默返回 `total_count: 0`**——本次仓库里明明有 `reports/202606/美亚光电`、`reports/202607/美亚光电`，仍查不到；后来 README 里出现公司名才发现漏查。
+- `search_files(pattern="美亚|002690|Meiyad", target="content")` 对中文/正则组合会**静默返回 `total_count: 0`**——本次仓库里明明有 `reports/202606/美亚光电`、`reports/美亚光电/202607`，仍查不到；后来 README 里出现公司名才发现漏查。
 - 正确做法（在 `execute_code` 内用 `hermes_tools.terminal()`）：
   ```bash
   ls -d ~/hermes-agent-invest/reports/*/<公司名>* 2>/dev/null
   grep -rl --include='*.md' '<公司名>' ~/hermes-agent-invest/reports | sort
   ```
 - 第二证据源：`reports/*_四大师评分总表.md` 与 README 的公司/评分清单——判断"是否分析过"不能只看一个目录。
-- 历史留档**只读**：不修改、不覆盖、不追加；新分析按"分析当月"新建 `reports/YYYYMM/<公司>/`，即使分析日期落在别的月份也不复用旧目录。
+- 历史留档**只读**：不修改、不覆盖、不追加；新分析按"分析当月"新建 `reports/<公司>/YYYYMM/`，即使分析日期落在别的月份也不复用旧目录。
 - 新旧结论差异大时，在 `05-综合裁决` 末尾加「## 与 YYYYMM 报告对照」：列评分、买入价位、目标价的变动 + 一句话原因（例：美亚 6.4→6.2、买点 10–13→14 元，因 2026H1 海外色选增速回落与 CBCT 复苏节奏）。禁止直接改动旧文件里的数字。
 
 ## 2. 子代理撰写：先落盘，再润色；超时不重试
