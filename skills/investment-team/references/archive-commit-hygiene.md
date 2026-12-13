@@ -19,7 +19,12 @@ reports/{TICKER}/{YYYYMM}/
 ```
 子报告（delegate_task 派发）一律要求：先读 00-数据包全文、引用其 §五 估值，不自行重算 EPS/IV —— 同一家公司在四份报告里不能有四个 EPS。子报告最后一行为四维等权评分（1–5 分，精确到 0.25），05 用四条子报告分做等权平均，必须能在最后一行精确复算（如 14.10/4 = 3.525 → 3.53）。
 
-**目录形态铁律**：只允许 `reports/{TICKER}/{YYYYMM}/`。reports 根目录存在历史平铺形态（如 `reports/EQIX_202610`、`reports/全量DCF估值排名.md`）——属历史留档，**只读不改、不移动、不改名**；新建一律按当月月份分层，不要跟着平铺。
+**目录形态铁律（2026-12 起）**：
+- 新建唯一形态：`reports/{公司}/{YYYYMM}/`。同一公司多时点共用公司目录，各月独立子目录（如 Adobe：`reports/Adobe/202607/` 与 `reports/Adobe/202611/`）。
+- 历史分界：**202606 及更早**保留旧的月优先形态 `reports/{YYYYMM}/{公司}/`，只读不改、不移动、不改名；**202607 及以后**已统一迁入公司优先形态。
+- 专题/跨公司研究放 `reports/_专题研究/{YYYYMM}/`；制度与口径放 `reports/_制度与口径/{YYYYMM}/`。
+- reports 根目录的历史平铺文件（如 `reports/EQIX_202610`、`reports/全量DCF估值排名.md`）仍为只读历史，不要移动。
+- 公司目录名一旦定下不再改；不得造 `-重析`/`-v2` 公司目录。同月重析用 `{YYYYMM}-重析` 月份子目录；事件更新用 `{YYYYMM}/{事件}更新评估/`。
 
 ## §3 提交（scoped add，禁止 git add -A）
 仓库 `~/hermes-agent-invest`，remote `git@github.com:PeterSheng/invest-analysis.git`。
@@ -28,6 +33,8 @@ git add reports/{公司名}/{YYYYMM} skills/investment-team/references/analyzed-
 git status --porcelain      # 确认只有本轮文件；有无关脏文件就停下排查
 ```
 禁止 `git add -A` / `-a`：仓库里常有 skill 镜像同步产生的文件与其他未完成改动，全量 add 会把别人的轮次混进本次 commit，破坏"一个 commit 只含本轮新增"的可审计性。
+
+**唯一例外：用户明确要求的大规模目录迁移**。先用 `scripts/verify_report_move_integrity.py` 做 blob 级零丢失校验（见 §10），确认 missing=0、extra=0 后，才 `git add -A`；提交信息写明"目录重组，仅路径变更，无内容变更"。普通单公司报告提交仍严格 scoped add。
 
 ## §4 commit message 含 `$` 价格 —— 必须用 -F 文件
 **已踩坑（TJX 首轮，commit 需 amend 修复）**：
@@ -83,3 +90,21 @@ git push origin main
 3. **研究预算上限约 60%**：同业抓取、电话会、长周期价格史属于可裁剪项；六份文件与推送不可裁剪。剩余调用 <10 时停止新增研究，先落盘并推送。
 4. **不要以「等审计完再提交」拖延**：审计问题可以第二轮 patch + 追加 commit；未推送的完整报告比已推送的 90% 报告更危险（会话中断即全部丢失）。
 5. 推送后补写/改数走**新 commit**，不要 amend 已推送的 commit，避免 force push。
+6. **推送是"工作完毕"的前置条件**：`git push origin main` 后用 `git log origin/main -1`（或 `git ls-remote origin main`）核对远端 HEAD == 本地 HEAD，确认一致才允许发完成信号。禁止只凭 `git log -1`（那是本地）或工具无报错就宣称"已推送"。
+7. **预算耗尽时的降级动作**：若剩余调用不足以完成 push，先 `git commit`（本地提交是会话中断的唯一安全网，工作区文件不算交付），交付消息如实写"已 commit 未 push，下轮补推"。宁可诚实降级，不可写假完成信号；下轮开局先查 `git log origin/main..HEAD` 补推。
+8. **写完六件套立即 commit，再润色**：任何一轮 `write_file`（00–05）落盘后的下一个动作就是 scoped add + commit，论证打磨、表格美化、错字修正全部走后续 commit，不得占用交付链路预算。
+
+## §10 大规模目录迁移：blob 级零丢失校验
+
+迁移后 `git status` 只会显示旧路径 D + 新目录未跟踪（rename detection 要 staged 后才出现），**不能据此判断有没有丢文件**。先跑：
+
+```bash
+python ~/.hermes/profiles/fa_assiatant/skills/research/investment-team/scripts/verify_report_move_integrity.py \
+  --repo ~/hermes-agent-invest --baseline HEAD \
+  --old-months 202607,202608,202609,202610,202611,202612 \
+  --scan-root reports --exclude-prefix reports/202606,reports/202512
+```
+
+期望 `missing=0 extra=0`，退出码 0，再 commit。脚本按**内容哈希多重集**比对，不依赖路径或文件名。
+
+关键坑：git blob SHA1 是 `sha1(b"blob <size>\0" + 文件内容)`，不是文件内容的裸 SHA1。第一次校验若用裸 SHA1，会把全部文件误报成 missing/extra。`git ls-tree` 里的 40 位 hash 就是带 header 的 blob 值，直接与正确算法结果比对。

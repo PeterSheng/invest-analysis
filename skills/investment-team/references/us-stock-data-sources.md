@@ -276,24 +276,25 @@ www.sec.gov/Archives/edgar/data/1326801/{acc去横线}/index.json → 取 EX-99.
 - 公司定义 capex 常含融资租赁；现金流表 capex 是现金口径。两口径都写，DCF 起点声明用哪个。
 - 净债务 = 短债 + 长债 + 融资租赁 + 经营租赁（资本化）+ 优先股 − 现金及有价证券；先核对长债是否已含租赁，避免重复。
 - 表外承诺给 `承诺 ÷ 年 OCF` 倍数，>2x 在风险章单列「建成即过剩」。
+- **表外承诺分四层报，不可混加**：①材料采购承诺（注明其中 multi-year infra/energy take-or-pay 占比）②未起租租赁 ③股权投资出资承诺 → 三者合计为「刚性小计」；④backstop/财务担保列为「或有」，单列不计入刚性小计。谷歌 2026-12 实例：924.4 + 130.5 + 21.9 = **$1,076.8B = 6.0x TTM OCF**，另有 backstop $75.7B + 担保 $22.8B。
+- **避免租赁重复计算**：若总债务口径（stockanalysis/公司口径）已含资本化租赁，10-Q 的 operating lease liabilities 不得再加一遍；只加**未起租租赁**（表外）。谷歌 2026-12 净现金 $90.7B = 现金 265.1 − 总债务 150.3（含租赁）− 优先股 19.1 − 期后 Waymo 贷款 5.0。
+- **backlog 覆盖率测试**（防线性外推）：`backlog × 24 个月内确认比例 ÷ 24` 得月均确认额，对比「当前季度收入 ÷ 3」。谷歌 2026-12：567.7×55%÷24 = $12.9B/月 vs 云 $10.2B/月 → 仅支持 2028 年前 +26%，之后的增速要靠**新签订单**，不能拿 backlog 总额当 5 年成长。
 
 **④ 价格与股本**
 
 - 腾讯 `usMETA` 字段[3] 收盘价、[45] 市值（亿 USD）可用；财报日前后波动大，报告必须写「价格截至」日期。
 - 回购使股本逐季下降，股本数用 10-Q 封面/摊薄 EPS 反推，不要用年初数。
 
+### 2.17 大药企季报与价格史补充（BMY 2026-12 实战）
+
+- **腾讯美股 K 线不能做历史序列**：`kline/kline?param=usBMY,day,,,320` 只返回**首行+末行两条**（不是 320 条），无法算 52 周/均线/回撤。价格史一律走 §2.13 的 `https://stockanalysis.com/api/symbol/s/{ticker}/history?range=2Y&period=daily`；Yahoo `v8/chart` 与 stooq CSV 本轮均 403，别在外部源耗轮次。
+- **stockanalysis 抓取节奏**：同一脚本连续抓 4-6 页后，`/forecast/` 等页面开始 403。**每抓完一页立刻 `json.dump` 落盘**；顺序=利润表/BS/CF/ratios/概览 → forecast 最后。forecast 免费列只到当前财年（BMY 2026E），2027/28 共识在 Pro 付费墙后——报告不能写“2027 共识”，自建路径须标注“非公司指引”。
+- **产品级收入一手源**：10-Q 的 `Product Revenues` 表给 9M 累计 + Q3 单季；FY/Q4 用 Q4 8-K 的 12 个月产品表（BMY FY25：Eliquis $14,443M、Opdivo $10,049M + Qvantig $238M）。聚合站没有产品级明细，别用总营收代替品种收入。
+- **SEC 路径**：submissions JSON → 8-K/10-Q accession → **index.json** 取 exhibit 真名（§2.14③）。不要凭 `a2026q3ex991-filing.htm` 之类规律拼文件名；BMY 的 exhibit 索引文件名保留连字符不影响 `index.json`。
+- **净债务两口径**：公司口径（短债+长债−现金及证券，BMY $29.9B）vs 统一口径（含融资租赁，$31.85B）。DCF 用统一口径，正文脚注给公司口径，否则读者对不上 EV。
+
 ## 3. 兜底路径
 
 - 指引/事件/分部细节：web_search（如 `"Netflix" guidance revenue operating margin 2026`、`"NFLX" stock drop reason 日期`）
 - 实时行情：腾讯 API us 前缀（字段表见 `hk-stock-data-sources.md` 第 5 节）
 - akshare `stock_financial_hk_analysis_indicator_em` 只覆盖港股，美股不适用
-
-## 4. 2026-12 BMY 实战补充（抓取与口径）
-
-- **stockanalysis 有速率限制**：连续快速抓 4–6 页后，`/forecast/` 等页面开始返回 **403**；已解析的 JSON 立即落盘复用，不要在同一脚本里反复重抓。财报四页（income/BS/CF/ratios）+ 概览页优先。
-- **forecast 页免费列只到当前财年**（2026E），2027/2028 共识在 Pro 付费墙后；不要用“2027 共识”作论据，自建路径须标注“非公司指引”。
-- **腾讯美股 K 线不可用于历史序列**：`kline/kline?param=usBMY,day,,,320` 只返回**首行+末行两条**（不是 320 条）；Yahoo `v8/chart` 与 stooq CSV 均返回 **403**。历史股价/β 用 stockanalysis ratios 页的 `Last Close Price` 年度列 + 概览页 Beta。
-- **SEC EDGAR 取数最快路径**：`data.sec.gov/submissions/CIK0000014272.json` 列出 10-Q/8-K/10-K 的 accession；8-K exhibit 索引文件名保留连字符（`0000014272-26-000022-index.htm`），exhibit 本体在 `/Archives/edgar/data/14272/{accession无横线}/a2026q3ex991-filing.htm`。
-- **产品级收入优先用 10-Q 表 + 8-K 财报稿**：10-Q 的 “Product Revenues” 给 9M 累计与 Q3 单季；Q4/FY 用 Q4 8-K 的 12 个月表。聚合站的年度分部常缺产品级明细。
-- **净债务两口径必须声明**：公司口径（10-Q 短债+长债−现金及证券，BMY $29.9B）vs 统一口径（含租赁，$31.85B）；DCF 用统一口径，正文脚注给公司口径，避免读者对不上。
-
