@@ -287,3 +287,13 @@ www.sec.gov/Archives/edgar/data/1326801/{acc去横线}/index.json → 取 EX-99.
 - 指引/事件/分部细节：web_search（如 `"Netflix" guidance revenue operating margin 2026`、`"NFLX" stock drop reason 日期`）
 - 实时行情：腾讯 API us 前缀（字段表见 `hk-stock-data-sources.md` 第 5 节）
 - akshare `stock_financial_hk_analysis_indicator_em` 只覆盖港股，美股不适用
+
+## 4. 2026-12 BMY 实战补充（抓取与口径）
+
+- **stockanalysis 有速率限制**：连续快速抓 4–6 页后，`/forecast/` 等页面开始返回 **403**；已解析的 JSON 立即落盘复用，不要在同一脚本里反复重抓。财报四页（income/BS/CF/ratios）+ 概览页优先。
+- **forecast 页免费列只到当前财年**（2026E），2027/2028 共识在 Pro 付费墙后；不要用“2027 共识”作论据，自建路径须标注“非公司指引”。
+- **腾讯美股 K 线不可用于历史序列**：`kline/kline?param=usBMY,day,,,320` 只返回**首行+末行两条**（不是 320 条）；Yahoo `v8/chart` 与 stooq CSV 均返回 **403**。历史股价/β 用 stockanalysis ratios 页的 `Last Close Price` 年度列 + 概览页 Beta。
+- **SEC EDGAR 取数最快路径**：`data.sec.gov/submissions/CIK0000014272.json` 列出 10-Q/8-K/10-K 的 accession；8-K exhibit 索引文件名保留连字符（`0000014272-26-000022-index.htm`），exhibit 本体在 `/Archives/edgar/data/14272/{accession无横线}/a2026q3ex991-filing.htm`。
+- **产品级收入优先用 10-Q 表 + 8-K 财报稿**：10-Q 的 “Product Revenues” 给 9M 累计与 Q3 单季；Q4/FY 用 Q4 8-K 的 12 个月表。聚合站的年度分部常缺产品级明细。
+- **净债务两口径必须声明**：公司口径（10-Q 短债+长债−现金及证券，BMY $29.9B）vs 统一口径（含租赁，$31.85B）；DCF 用统一口径，正文脚注给公司口径，避免读者对不上。
+
