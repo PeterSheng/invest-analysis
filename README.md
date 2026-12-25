@@ -7,6 +7,8 @@
 > **归档格式：2026年7月起按「公司 / 月份」分层（同一公司不同时点并列月份子目录）；2026年6月及以前保留「月份 / 公司」旧式结构（历史只读）**
 >
 > GitHub: https://github.com/PeterSheng/invest-analysis
+>
+> **全量目录：[reports/公司研究索引.md](reports/公司研究索引.md) —— 按时间倒序的「时间 | 公司 | 链接」总索引，每轮分析落盘后由 `tools/build_company_index.py` 重建**
 
 ---
 
