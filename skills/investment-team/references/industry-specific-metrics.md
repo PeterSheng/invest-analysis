@@ -103,6 +103,36 @@ TTM PE 从 37.5x（2026-07，$358）"降"到 28.0x（2026-10，$422.25），表�
 
 ---
 
+### Payment Processors / Merchant Acquiring（FISV / GPN / FIS 型）
+
+区别于 PayPal 类钱包：这类公司是**收单/银行核心系统的基础设施**，收入粘性强但增长慢、商誉大、杠杆高，估值必须用 EV 口径。
+
+**Must-Collect Data**
+| 指标 | 为什么 | Fiserv 202612 实例 |
+|:---|:---|:---|
+| 有机收入增速（分部） | 剥离并购/处置后的真实增速；收单与银行核心要分开看 | Q3'26 整体 0%；Merchant −2%、Financial +2% |
+| Merchant 调整营业利润率 | 收单竞争/定价压力最灵敏的指标 | 28.7% vs 37.2%（−850bps，≈$1.27 EPS） |
+| Clover / SMB 收入增速 + 商户数 | 增长故事的核心；增速指引下修是杀估值主因 | FY25 $3.3B、90 万商户；2026 指引从 15–20% 砍到中个位数 |
+| 银行核心客户净流失/续约 | 粘性是否真实 | 净流失改善 >25%，但大客户上线延迟 |
+| 支付网络资产（STAR/Accel/MoneyPass） | 可出售的战略资产，SOTP/事件期权 | STAR+Accel 1.15 亿借记卡用户；传 $15B 估值 |
+| FCF 转换率 + 现金重组成本 | 调整 EPS 与真实现金的差距 | 9M FCF $2.04B（−29%）；调整 EPS $7.30→所有者现金 EPS $5.2 |
+| 净债务/EBITDA、商誉/权益 | 杠杆股的生存底线 | 3.2x；商誉 $31B = 权益 147%（$6.45B 减值后） |
+
+**Modeling Quirks**
+- **净债务/市值 >50% 时 P/E 是杠杆幻觉**：主倍数用 EV/uFCF，配零增长锚与反推 implied g（见 `valuation-caliber-rules.md` 铁律 4）。
+- **分部 SOTP**：Merchant 与 Financial 的利润率/可比公司完全不同；用分部 EBITDA × 同业倍数，加回网络资产/处置收益，减净债务与 corporate 成本。
+- **Take-private 读穿**：同业被 PE 收购（如 GPN 传 $40–50B、约 9–10x EBITDA）会给目标一个私有市场倍数锚；Burry 类买方情景常用 9–11x EBITDA。报告把「公开市场倍数 vs 私有市场倍数」的差距写成催化剂，不直接当基准 IV。
+- **资产出售期权**：网络资产出售要扣掉失去的 EBITDA/FCF（按同一倍数资本化），净收益 = 对价 − 资本化损失 − 税；再乘成功率，不能把 $15B 全额加进每股价值。
+- **Activist 变量**：JANA 类 1% 持股 + 公开信通常不改基本面，但会压管理层做组合审查/剥离；作为事件概率上调，不作为估值锚。
+
+**Report Angles**
+- **段永平**：收单是苦生意（低毛利、拼费率），银行核心是粘性生意；两者混在一起，整体不是好生意，除非价格极便宜。
+- **巴菲特**：EV/uFCF + 零增长锚 + LBO 读穿；杠杆是双刃剑，要求更高安全边际。
+- **芒格**：商誉/权益、净债/EBITDA、调整 EPS 的现金成本三项并查；「第二次减值」是常态不是黑天鹅。
+- **李录**：支付需求是文明级，但载体可能从 incumbent 迁到银行联盟/稳定币/agentic commerce；20 年确定性打折。
+
+---
+
 ## Event-Driven Supplementary Analysis
 
 When the user asks about a specific corporate event (M&A bid, spin-off, activist campaign) alongside the standard four-master analysis, add a **fifth report**: `05-{事件名称}专项分析.md`.

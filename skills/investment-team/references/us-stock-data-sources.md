@@ -293,6 +293,44 @@ www.sec.gov/Archives/edgar/data/1326801/{acc去横线}/index.json → 取 EX-99.
 - **SEC 路径**：submissions JSON → 8-K/10-Q accession → **index.json** 取 exhibit 真名（§2.14③）。不要凭 `a2026q3ex991-filing.htm` 之类规律拼文件名；BMY 的 exhibit 索引文件名保留连字符不影响 `index.json`。
 - **净债务两口径**：公司口径（短债+长债−现金及证券，BMY $29.9B）vs 统一口径（含融资租赁，$31.85B）。DCF 用统一口径，正文脚注给公司口径，否则读者对不上 EV。
 
+### 2.18 代码迁移 / 双代码 / 减值公司行情口径（FISV 2026-12 实战）
+
+- **同一公司可能有两个代码，且一个实时一个僵尸**：Fiserv 2023–2025 在 NYSE 用 `FI`，2025-11 迁回 Nasdaq 恢复 `FISV`。本轮腾讯 `usFISV` 返回 2026-12-17 16:00 收盘 $48.84、成交量 765 万股、52 周高低 70.41/43.87、总市值 259.85 亿美元；`usFI` 返回 2026-11-30 09:30、成交量 0 的僵尸快照。**规则：双代码时用「价格时间戳 + 成交量 >0 + SEC CIK 对映」三重确认，不以代码字面或搜索首条为准。**
+- **SEC `company_tickers.json` 是 ticker→CIK 的唯一权威**；代码会变，CIK 不变。抓财报永远从 CIK 出发（`data.sec.gov/submissions/CIK{cik}.json`），再用 `companyfacts` 取科目。
+- **减值公司的腾讯 PE/EPS 字段会错位**：FISV 字段[39] = −7.39（TTM GAAP EPS，负），字段[38] 的 1.44 不是可用 PE；只信 [3] 价格、[45] 总市值（亿 USD）、[44] 流通市值。估值倍数一律自算或取 stockanalysis statistics，不读行情接口的 PE。
+- **8-K 财报稿用 `pd.read_html` 定位表格，比正则稳**：一次返回 20–30 张表；先打印每张表首行（含 "Merchant"/"Financial"/"Adjusted" 的即目标表），再核对列序（Q3'26 | Q3'25 | 九个月…）。合并单元格/嵌套表会让 `<table>` 正则错位，pandas 能正确展开。分部调整收入/调整营业利润/EPS 桥三张表都可这样取。
+
+### 2.19 8-K 展品直链 404 时的「整包 .txt」兜底 + statistics 页解析（LEN 2026-12 实战）
+
+**① 展品 URL 猜不中时，直接抓整包提交 txt（一次成功，省 3-4 轮）**
+
+```
+https://www.sec.gov/Archives/edgar/data/{cik}/{acc去横线}/{accession带横线}.txt
+```
+
+- LEN 实例：`index.json` 里展品名是 `ex991-20261130x8kq4.htm`，按 `sep991-...` 猜 → 404；按 index 里的真名拼 → 仍 404（该目录展品路径与 index 内 name 不完全一致）。**整包 .txt 一次成功**（595KB，含全部 document 与封面）。
+- 解析：`raw.split('<DOCUMENT>')` → 取 header 含 `ex991` / `ex-99` 的那段（不要猜 `sep`/`a2026...` 前缀）→ 取 `</DOCUMENT>` 之前内容 → **先 `re.sub(r'<!--.*?-->','',t)` 再去标签**。
+- 收益：一次拿全季报三表 + 分部 + 指引 + 回购/股息 + 管理层原话。展品为文本排版时同样无 `<table>`，按行读并先确认列序。
+
+**② stockanalysis `/statistics/` 的标签被 HTML 注释包住，正则必须先去注释**
+
+- 实测结构：`<span>PB Ratio<!----></span>`，标签与值之间还夹空 span → `label + \s*\|\s*value` 只能命中 Market Cap，其余全空（本轮 peer 表第一版就是这个症状）。
+- 正确解析：先把 `<[^>]+>` 替成 `|`，**同时 `re.sub(r'<!--.*?-->','',html_text)`**，再用 `re.escape(label) + r'\s*(?:\|\s*){1,3}([\-\d\.,%x]+)'`。
+- 分工：`/statistics/` 取**当前**倍数与质量指标（PE/FwdPE/PB/P-TBV/ROE/D-E/股息率/Beta/52 周）；`/financials/ratios/` 取**历史年度** PB/PE 序列（判断估值区间与六年最低），首列 "Current" 不能当当前倍数用。
+
+**③ 财报发布 72 小时内的口径纪律**
+
+- 聚合站 TTM 列通常已更新，但 **forward PE / 分析师共识仍是财报前值**（LEN：FwdPE 18.1x 对应 FY27E $3.53，而 Q4 后 Barclays 目标价已降至 $50）。报告写"共识为财报前值/未更新"，或自建 FY+1E 并标注"非共识"。
+- 财报日在分析日前 1–4 天时：先落地 8-K 单季数字，再决定是否需要 web_search 找市场反应——避免把上一季的旧新闻当成本轮反应（LEN 本轮即遇到 Benzinga"营收超预期"实为一年前 Q4 FY25 的稿）。
+
+### 2.20 UA 完整串、电话会转述污染、订阅制前瞻指标取数（ADSK 2026-12 实战）
+
+- **UA 必须给完整 Chrome 串**：`{"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36"}`。本轮用截断版 `Mozilla/5.0` / `Mozilla/5.0 (Windows NT 10.0; Win64; x64)` 抓 stockanalysis `/financials/` 直接 **403**，补齐后同一 URL 200。低配 UA 会被静默判定为爬虫——报 403 时先换完整 UA，别立刻换数据源。
+- **fool.com 电话会正文会混入别家公司内容**：本轮抓 ADSK Q3'27 transcript，正文里出现了另一家公司（含其 RPO "up 3%"/"CRPO up 10%" 数据）的段落，与 10-Q 实值（RPO −9% / CRPO −3%）完全相反。**规则：transcript 里的任何具体数字都必须在 10-Q / 8-K 新闻稿里复核；冲突时一手披露优先，并在数据包里注明"电话会转述与 10-Q 冲突，已弃用"。** 管理层定性原话（"AI 正在改变软件交付与消费方式"这类）可用 transcript，数字不可。
+- **订阅制前瞻指标的 10-Q 定位法**：`re.finditer(r'[Rr]emaining performance obligation', text)` 取 ±900 字符，一次拿到 RPO / CRPO / 递延收入三个同比 + 公司的归因句（ADSK：RPO $7.59B **−9%**、CRPO $5.30B −3%、递延收入 $4.23B −10%，归因"多年期合同改年度计费"）。同一段还会给 NR3（净收入留存）区间。**这类指标不在 stockanalysis 四页里，只能回 10-Q 正文 grep。**
+- **10-Q 里"一次性税收收益"的定位法**：grep `effective tax rate` / `tax benefit` + 看季度页的 `Provision for Income Taxes` 是否为负（ADSK 9M 税前 $1,715M、所得税 −$169M）。税率与法定税率（21%）大幅背离时，直接回新闻稿指引段找 `includes a tax benefit of $XX million` 的全年金额。
+- **分季 FCF 反推全年**：`FY 指引 FCF − 9M 实际 = 隐含 Q4`（ADSK：2,738 − 1,942 = 796），用于检验指引是否要求 Q4 出现异常跃升（本轮 796 vs 去年同期 772 属正常）。比单看全年增速更快发现"指引靠最后一季硬凑"。
+
 ## 3. 兜底路径
 
 - 指引/事件/分部细节：web_search（如 `"Netflix" guidance revenue operating margin 2026`、`"NFLX" stock drop reason 日期`）

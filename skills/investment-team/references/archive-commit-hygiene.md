@@ -2,7 +2,9 @@
 
 配合 SKILL.md「归档铁律」使用。规则是"必须落盘当月、绝不改历史"；本文是**怎么执行**，含已踩过的坑。
 
-## §0 公司研究索引（reports 最外层总目录，每轮必更新）
+## > ⚠️ **05 必须最先落盘**：索引链接指向 `05-综合裁决`，05 缺失 = 该公司在 `reports/公司研究索引.md` 里根本不出现。六件套同轮内先写 00 + 05，再精修 01/02/03/04（胜宏 2026-12 首轮停在 04，索引与 push 未完成＝未入库）。
+
+§0 公司研究索引（reports 最外层总目录，每轮必更新）
 
 `reports/公司研究索引.md` —— reports 根目录的「时间 | 公司 | 链接」三列表，**按时间倒序**（最新在最上方）。每完成一轮公司分析（报告落盘后）必须新增一行，与 commit/push 同一轮完成。
 
@@ -76,6 +78,8 @@ git push origin main
 
 ## §6 台账登记
 在 `references/analyzed-companies-ledger.md` 的**当月小节**末尾追加（不新建章节）：四大师分、综合分、价格与价格日、距 52 周高/低、YTD、本轮口径审计要点、一次性项、证伪线、报告路径。同一月份只保留一个小节，避免台账分裂。
+
+**台账是双份文件，两份都要写**：生效副本在 `~/.hermes/profiles/fa_assiatant/skills/research/investment-team/references/analyzed-companies-ledger.md`，仓库镜像在 `~/hermes-agent-invest/skills/investment-team/references/analyzed-companies-ledger.md`。追加前先 `diff -q` 确认两份一致（正常应 SAME）；追加后两份都写同样内容（用同一个字符串变量写两次），只写一份会导致下次 diff 分歧、且 repo 镜像与索引对不上。repo 那份随本轮报告一起 scoped add。
 
 ## §7 事件驱动重估
 报告内若标注了"下一次财报日期"，该日期触发时必须**新建 `reports/{公司名}/{YYYYMM}/{事件}更新评估/` 目录**（同月重析用 `{YYYYMM}-重析`）重跑，并在新数据包 §一 写"价格截至"重拉价 —— 禁止回写本轮文件、禁止沿用旧价（DVA 教训：$239.88 旧价 vs 实际 $188.69）。

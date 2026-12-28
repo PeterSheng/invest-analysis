@@ -15,6 +15,16 @@ author: 四大师投资研究框架
 >
 > **监管定价类平台（take rate 被行政约束）**：用三证据链交叉验证费率是否真降——收入恒等式（量×价×费率）、毛利率变动（佣金是纯收入，费率降 1pp 毛利即降 1pp）、费用结构（区分"投入型"与"定价型"利润率下滑），并给出可证伪的差值阈值。详见 `references/valuation-caliber-rules.md` §3。
 >
+> **独立重建轮（用户硬规矩，2026-12 起）**：每次个股分析必须从一手数据**独立重建**——禁读既往归档的结论/段落/数字；旧报告只允许用 `git log` 提交信息取旧版评分与中枢作「版本标记」。同月重做另建 `reports/{公司}/{YYYYMM}-重析/`，旧目录一字不动。**00 数据包维度分均值须等于该大师锚分**（凌霄返工 5 处）。操作手册＋发布前算术自检清单（20 项）见 `references/independent-rebuild-protocol.md`。A股检查清单见 `references/cn-stock-data-sources.md` §6。
+>
+> **财险/再保险**：CR 拆准备金释放得基础 CR；GWP 连负=周期拐点；回购价高于 BVPS 只抬 EPS；主锚 PB/ROE，见 `references/pc-insurance-analysis.md`。
+>
+> **提交纪律**：子报告写完即落盘；四维齐先本地 commit，再写总表、push、单发「工作完毕」；勿把推送留到最后。
+>
+> **平台型/OTA 标的**：第一跟踪指标是**边际营收利润率 ΔOI/ΔRev**（不是收入增速）；利润率缺口按 毛利率/销售费用率/研发/管理 分解归因；反垄断处罚须做**罚款率横向对标**（罚款 ÷ 上年度境内销售额：阿里 4%、美团 3%、携程 7.5%），并区分「行为罚」与「结构罚」。框架、阈值、携程 202612 实测案例与观察清单见 `references/platform-ota-analysis.md`。
+>
+> **一手财报到手路径（A/H/美股中国公司）**：东财公告 API → `pdf.dfcfw.com/pdf/H2_{art_code}_1.pdf` → `pdftotext -layout`；**中文 PDF 汉字间被插空格，直接 grep 会 0 命中，须先去字符间空白再用 Python 窗口切片检索**；地域/分部拆分只有年报附注有，季报没有。配方＋行情/K 线/汇率/对账细则见 `references/primary-source-extraction-cn.md`。
+>
 > **归档/目录迁移/提交校验**：报告落盘与提交细则见 `references/archive-commit-hygiene.md`。202607 起目录形态固定为 `reports/{公司}/{YYYYMM}/`（同一公司多时点共用公司目录、各月子目录；202606 及更早的月优先旧形态只读不动）。大规模目录迁移提交前必须跑 `scripts/verify_report_move_integrity.py` 做 blob 级零丢失校验，再 `git add -A`。
 
 > **子代理并行与评分归一**：01/03/04 可并行委派（最多 3 个）；**02 财务估值章必须主上下文自写**（子代理 600s 超时会零字节写入）。子报告评分口径可能是 100 分制（如 01）或风险反转制（如 03），05 必须统一折算为 5 分制并同时列原分/折算分。详见 `references/subagent-delegation-and-scoring.md`。
