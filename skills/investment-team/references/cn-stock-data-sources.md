@@ -32,6 +32,7 @@ https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/ZcfzbAjaxNew?
 - 资产负债表 `ZcfzbAjaxNew`、现金流量表 `XjllbAjaxNew`、利润表 `LrbAjaxNew`（**三表全部实测可用，companyType=4 已在宁德/潍柴两例验证**；`dates` 参数支持 CSV 一次拉多年：`dates=2026-06-30,2025-12-31,2024-12-31,2023-12-31,2022-12-31` 一次拿五年序列，全程 <2 秒）
 - 利润表关键字段：`TOTAL_OPERATE_INCOME / PARENT_NETPROFIT / DEDUCT_PARENT_NETPROFIT / FINANCE_EXPENSE`（FINANCE_EXPENSE 是汇兑损益诊断入口，见 SKILL.md 恒立"增收不增利"陷阱）
 - ⚠️ **`code` 参数必须带市场前缀**：纯数字 `code=300832` 返回 `{"status":-1,"message":"股票代码不合法"}`，改 `code=SZ300832` / `SH600519` 立即可用（新产业 2026-11 实战，连续多轮误判为接口失效）。排查顺序固定：①先看返回体 `status` 字段；②再疑 `companyType`/`reportType`；③代码本身最后查。
+- ⚠️ **金融/券商类（`companyType=4`，东财 300059 2026-12 实测）`LrbAjaxNew` 的 `BASIC_EPS` / `DILUTED_EPS` 返回 0.0** → EPS 一律自算 `PARENT_NETPROFIT ÷ 股本`（股本取 Zcfzb `SHARE_CAPITAL`）。同一批金融标的：`XjllbAjaxNew` 的 `NETCASH_OPERATE` 被客户资金进出主导（东财 2025 为 **−102.2 亿**），不得当经营质量指标；杠杆须剔客户资金 `(总资产−客户资金)÷归母权益`（东财 3.12x）。券商建模细则见 `financial-institutions-modeling.md` §8.1
 - 返回 JSON `data[]`，字段原始"元"：资产负债表 `MONETARYFUNDS/TRADE_FINASSET_NOTFVTPL/INVENTORY/ACCOUNTS_RECE/CONTRACT_LIAB/SHORT_LOAN/LONG_LOAN/BOND_PAYABLE/LEASE_LIAB/TOTAL_ASSETS/TOTAL_PARENT_EQUITY`；现金流 `NETCASH_OPERATE/CONSTRUCT_LONG_ASSET/ASSIGN_DIVIDEND_PORFIT`
 - **有息负债** = SHORT_LOAN + LONG_LOAN + BOND_PAYABLE + **NONCURRENT_LIAB_1YEAR（一年内到期的非流动负债，易漏！）** + LEASE_LIAB（潍柴 2026H1：775.43 亿货币资金 − 325.2 亿有息 = 净现金 450 亿；漏 NONCURRENT_LIAB_1YEAR 会虚增净现金数十亿）；**净现金** = 货币资金+交易性金融资产−有息负债（宁德 4,403−1,271≈3,132亿，占市值 22%）
 
