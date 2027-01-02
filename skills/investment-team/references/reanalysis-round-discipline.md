@@ -29,4 +29,4 @@
 
 ## 5. 归档与同步
 - `reports/<公司>/<YYYYMM>/`（202607 起 company-first）；同月重析 `<YYYYMM>-重析`；事件更新 `<YYYYMM>/<事件>更新评估/`；202606 及更早的 month-first 目录**只读**，禁移动改名。
-- 本机两份同源克隆（`/home/admin/hermes-agent-invest` 与 profiled HOME 下的 `~/hermes-agent-invest`）：push 后另一份必须 `git pull --ff-only`，否则下次分析读到的是旧留档。
+- 本机两份同源克隆（`/home/admin/workspace/invest-analysis` 与 profiled HOME 下的 `/home/admin/workspace/invest-analysis`）：push 后另一份必须 `git pull --ff-only`，否则下次分析读到的是旧留档。

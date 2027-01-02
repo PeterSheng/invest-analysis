@@ -12,7 +12,7 @@ CRITICAL: a git blob id is sha1(b"blob <len>\\0" + data), NOT sha1(data).
 Using a bare content SHA1 makes every file look missing/extra.
 
 Example:
-  python verify_report_move_integrity.py --repo ~/hermes-agent-invest \\
+  python verify_report_move_integrity.py --repo /home/admin/workspace/invest-analysis \\
     --baseline HEAD --old-months 202607,202608,202609,202610,202611,202612 \\
     --scan-root reports --exclude-prefix reports/202606,reports/202512
 """

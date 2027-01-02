@@ -100,7 +100,7 @@
 
 ## 7. 归档补推与两克隆对账
 
-本机有两个克隆：**网关实际读写** `~/.hermes/profiles/fa_assiatant/home/hermes-agent-invest`，另有 `~/hermes-agent-invest` 手工镜像。任何"报告没推上去"的问题都出在这两处不同步上。
+本机有两个克隆：**网关实际读写** `~/.hermes/profiles/fa_assiatant/home/hermes-agent-invest`，另有 `/home/admin/workspace/invest-analysis` 手工镜像。任何"报告没推上去"的问题都出在这两处不同步上。
 
 查漏三件套：
 1. 两处都跑 `git status --porcelain` + `git rev-list --left-right --count origin/main...HEAD`（`??` 目录＝已生成但从未推送；`left>0`＝该克隆落后）。

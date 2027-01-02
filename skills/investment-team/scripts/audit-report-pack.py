@@ -3,7 +3,7 @@
 """四大师报告包确定性审计（主代理自审，替代/兜底审计子代理）
 
 用法：python3 audit-report-pack.py <公司报告目录>
-例：  python3 audit-report-pack.py /home/admin/hermes-agent-invest/reports/202611/百事可乐
+例：  python3 audit-report-pack.py /home/admin/workspace/invest-analysis/reports/202611/百事可乐
 
 检查项（都是实战中真的出过错的地方）：
   A 价格锚：每份文件必须含「价格截至 YYYY-MM-DD …$X」；全文不许出现未标注的盘前/复权价被当结论锚

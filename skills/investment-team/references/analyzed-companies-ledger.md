@@ -3,7 +3,7 @@
 > **维护纪律**：每轮分析完成后，把新条目（公司 | 代码 | 综合评分 | 四大师分 | 估值锚 | 证伪线 | 报告路径）追加到对应月份小节。本文件是「该公司是否已分析过」判断、重析轮旧评分对照、系列排名锚点的唯一数据源（SKILL.md 正文只保留指针，不再堆叠条目）。
 > （2026-10 整理：原 SKILL.md「已分析公司」节整体外置至此，条目内容未改动；5 条误入本区域的常见陷阱表行已移回 SKILL.md 常见陷阱表）
 
-截至 2026年12月，2026年7月起的所有报告按公司归档于 `/home/admin/hermes-agent-invest/reports/{公司名}/{YYYYMM}/`（同一公司不同时点并列于各月份子目录）；2026年6月及以前的旧报告保留 `reports/{YYYYMM}/{公司名}/` 历史形态，只读不动：
+截至 2026年12月，2026年7月起的所有报告按公司归档于 `/home/admin/workspace/invest-analysis/reports/{公司名}/{YYYYMM}/`（同一公司不同时点并列于各月份子目录）；2026年6月及以前的旧报告保留 `reports/{YYYYMM}/{公司名}/` 历史形态，只读不动：
 
 ### 早期分析
 安踏体育、波司登、味好美(McCormick)、Lululemon、Fiserv、Zoetis、Everest Group、新和成、万华化学、药明康德、伯克希尔·哈撒韦、Brown & Brown、Kinsale Capital、Markel Group、RLI Corp、高盛(Goldman Sachs)、台积电(TSMC)、PayPal(PYPL)

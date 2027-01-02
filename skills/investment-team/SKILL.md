@@ -384,7 +384,7 @@ author: 四大师投资研究框架
 > 5. 归档完成必须提交并推送，且 commit **只含本轮新增**：**禁止 `git add -A` / `git add .`**，按路径精确暂存（本轮 `reports/<公司>/{YYYYMM}/` + 台账 + skill 镜像）；commit message 含 `$` 数字时必须 `git commit -F 文件`（细则见 `references/archive-commit-hygiene.md`）。**提交前自检门**：`git status --short` 里除上述路径外必须为空——一旦出现任何 `reports/<公司名>/<过往 YYYYMM>/` 的 M/A/D 行，说明历史留档被动过，立即 `git checkout -- <该路径>` 复原并**停止提交**（这是"绝不修改历史留档"唯一可自动化的执行证据）。
 
 ```
-/home/admin/hermes-agent-invest/reports/{公司名}/{YYYYMM}/
+/home/admin/workspace/invest-analysis/reports/{公司名}/{YYYYMM}/
 ├── 00-README.md                  ← 导航+30秒速览（2026-09 起新式目录首选，含全文文件索引）
 ├── 00-数据包.md                  ← 可选：大包入库形态（随报告 commit，规则见常见陷阱①）
 ├── 01-商业模式-段永平视角.md
@@ -430,7 +430,7 @@ author: 四大师投资研究框架
 
 ### Repo 信息
 
-- 路径：`/home/admin/hermes-agent-invest`
+- 路径：`/home/admin/workspace/invest-analysis`
 - 远程：`git@github.com:PeterSheng/invest-analysis.git`（仓库已由 hermes-agent-invest 改名，remote 已更新，本地路径不变）
 - 分支：`main`
 

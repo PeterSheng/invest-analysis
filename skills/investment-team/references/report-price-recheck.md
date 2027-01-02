@@ -14,7 +14,7 @@
 ## Step 1：先查客观事实（报告与 git）
 
 ```bash
-cd ~/hermes-agent-invest
+cd /home/admin/workspace/invest-analysis
 git status -sb
 git log --oneline origin/main..HEAD
 git status --porcelain -- "reports/*/YYYYMM"
@@ -48,7 +48,7 @@ https://qt.gtimg.cn/q=sz300750,hk03750
 ### A. 三层 grep（旧价、旧派生值、占位符）
 
 ```bash
-cd ~/hermes-agent-invest/reports/公司/YYYYMM
+cd /home/admin/workspace/invest-analysis/reports/公司/YYYYMM
 grep -rn "212\.5\|212\.6\|212" .        # ① 旧价本身（覆盖不同精度）
 grep -rn "9,8\|11\.3\|2\.5\|+49%\|+8%\|+14%\|-17\.9%\|-29\.6%" .  # ② 旧派生值
 grep -rn "| ? |\|？\|待核实\|N/A" .      # ③ 占位符（用户明确不接受）

@@ -5,7 +5,7 @@
 
 ## 总表现状
 
-- 路径：`/home/admin/hermes-agent-invest/reports/202607-202610_四大师评分总表.md`
+- 路径：`/home/admin/workspace/invest-analysis/reports/202607-202610_四大师评分总表.md`
 - 结构：按月份分节（`## 202607（按评分降序）`…），每节一张 5 列表：
   `| 公司 | 分析日期 | 综合评分 | 目标价 / 击球区 | 现价（MM-DD收盘） |`
 - 规模（2026-10-25）：202607×47、202608×40、202609×30、202610×22，共 139 行
@@ -67,7 +67,7 @@ t = urllib.request.urlopen(req).read().decode("gbk", errors="ignore")
 - 真正的坏数据特征：名称不符、昨收/开盘缺失、时间戳过期
 
 ### 6. skill 镜像同步 + 推送
-每轮收尾、commit 前把 live skill 全量 copytree 到 repo 镜像：`shutil.rmtree(dst)` + `shutil.copytree(src, dst)`；live=`/home/admin/.hermes/profiles/fa_assiatant/skills/research/investment-team`（带 research 类目层），repo=`/home/admin/hermes-agent-invest/skills/investment-team`（无类目层）——⚠️ execute_code 里 `~` 展开为 profile home，必须用绝对路径。然后走 SKILL.md「推送关键约束」（execute_code + subprocess、fetch-first 时 pull --rebase、回报 commit hash）。
+每轮收尾、commit 前把 live skill 全量 copytree 到 repo 镜像：`shutil.rmtree(dst)` + `shutil.copytree(src, dst)`；live=`/home/admin/.hermes/profiles/fa_assiatant/skills/research/investment-team`（带 research 类目层），repo=`/home/admin/workspace/invest-analysis/skills/investment-team`（无类目层）——⚠️ execute_code 里 `~` 展开为 profile home，必须用绝对路径。然后走 SKILL.md「推送关键约束」（execute_code + subprocess、fetch-first 时 pull --rebase、回报 commit hash）。
 
 ## 回复用户的三段式输出（2026-10-25 用户认可格式）
 

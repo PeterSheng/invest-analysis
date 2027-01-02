@@ -7,7 +7,7 @@ commit hash 回显。推送后必须向用户报告 commit hash。
 """
 import subprocess, sys
 
-repo = "/home/admin/hermes-agent-invest"
+repo = "/home/admin/workspace/invest-analysis"
 report_dir = "reports/YYYYMM/公司名/"  # 替换为实际路径
 
 # 1. 确保 git 身份

@@ -14,14 +14,14 @@
 | 公司 | 公司目录名；重析轮加 `（重析）`，事件轮加 `（事件名）` |
 | 链接 | 该轮主报告相对 reports/ 的路径：优先 `05-综合裁决.md` → `06-综合裁决.md` → 含「综合」→ 含「裁决」→「最终报告」→ 体积最大的 md |
 
-**维护方式（推荐，勿手改）**：`cd ~/hermes-agent-invest && python3 tools/build_company_index.py` —— 脚本从目录树幂等重建全表（新增报告后重跑即自动补行，含行数/最后更新日期/全部链接存在性）。覆盖 202607 起公司优先形态；202606 及更早旧形态不入表。
+**维护方式（推荐，勿手改）**：`cd /home/admin/workspace/invest-analysis && python3 tools/build_company_index.py` —— 脚本从目录树幂等重建全表（新增报告后重跑即自动补行，含行数/最后更新日期/全部链接存在性）。覆盖 202607 起公司优先形态；202606 及更早旧形态不入表。
 - 幂等校验：重跑后 `git diff --stat reports/公司研究索引.md` 只应出现本轮新增行（若出现大量删行说明目录形态被破坏，先查再提交）。
 - ⚠️ 脚本会**抹掉**此前手加的 `（重析）`/`（事件名）` 后缀（它只看目录名，202612 这种未命名的同月重析目录会被写回裸公司名）。重跑后 `git diff` 必查此类删行，用 `（重析）` 回补已存在的历史行再提交（2026-12-28 东方财富本轮即踩：凌霄泵业（重析）→凌霄泵业）。
 - 索引**必须与报告同轮提交**：本轮回补/新增没做就 push = 该轮在索引里查不到（2026-12-28 东方财富就漏了一轮，用户追问后才补，commit b37bd82）。
 - 该文件随报告一起 `git add reports/公司研究索引.md`，不得单独漏推。
 
 ## §1 写盘前（3 步）
-1. `os.path.exists("/home/admin/hermes-agent-invest/reports/{公司名}/{YYYYMM}")` — 公司目录常已存在（该公司此前月份报告），**不要**假设公司目录要新建；当月子目录不存在就新建，但绝不复用/覆盖旧月份子目录。
+1. `os.path.exists("/home/admin/workspace/invest-analysis/reports/{公司名}/{YYYYMM}")` — 公司目录常已存在（该公司此前月份报告），**不要**假设公司目录要新建；当月子目录不存在就新建，但绝不复用/覆盖旧月份子目录。
 2. 台账查重：读 `references/analyzed-companies-ledger.md`，确认该公司在本月/历史是否有记录。公司目录名一旦定下就不再改（如 `Adobe`、`腾讯控股`）；不同时点只新建 `{YYYYMM}` 子目录，不再造 `-重析`/`-v2` 公司目录。同月内二次分析才用 `{YYYYMM}-重析` 子目录。绝不覆盖。
 3. 分析日 = 运行当天日期，不是财报期末、不是价格日。价格日只在数据包 §一 标注"价格截至"。
 
@@ -45,7 +45,7 @@ reports/{TICKER}/{YYYYMM}/
 - 公司目录名一旦定下不再改；不得造 `-重析`/`-v2` 公司目录。同月重析用 `{YYYYMM}-重析` 月份子目录；事件更新用 `{YYYYMM}/{事件}更新评估/`。
 
 ## §3 提交（scoped add，禁止 git add -A）
-仓库 `~/hermes-agent-invest`，remote `git@github.com:PeterSheng/invest-analysis.git`。
+仓库 `/home/admin/workspace/invest-analysis`，remote `git@github.com:PeterSheng/invest-analysis.git`。
 ```
 git add reports/{公司名}/{YYYYMM} skills/investment-team/references/analyzed-companies-ledger.md
 git status --porcelain      # 确认只有本轮文件；有无关脏文件就停下排查
@@ -81,7 +81,7 @@ git push origin main
 ## §6 台账登记
 在 `references/analyzed-companies-ledger.md` 的**当月小节**末尾追加（不新建章节）：四大师分、综合分、价格与价格日、距 52 周高/低、YTD、本轮口径审计要点、一次性项、证伪线、报告路径。同一月份只保留一个小节，避免台账分裂。
 
-**台账是双份文件，两份都要写**：生效副本在 `~/.hermes/profiles/fa_assiatant/skills/research/investment-team/references/analyzed-companies-ledger.md`，仓库镜像在 `~/hermes-agent-invest/skills/investment-team/references/analyzed-companies-ledger.md`。追加前先 `diff -q` 确认两份一致（正常应 SAME）；追加后两份都写同样内容（用同一个字符串变量写两次），只写一份会导致下次 diff 分歧、且 repo 镜像与索引对不上。repo 那份随本轮报告一起 scoped add。
+**台账是双份文件，两份都要写**：生效副本在 `~/.hermes/profiles/fa_assiatant/skills/research/investment-team/references/analyzed-companies-ledger.md`，仓库镜像在 `/home/admin/workspace/invest-analysis/skills/investment-team/references/analyzed-companies-ledger.md`。追加前先 `diff -q` 确认两份一致（正常应 SAME）；追加后两份都写同样内容（用同一个字符串变量写两次），只写一份会导致下次 diff 分歧、且 repo 镜像与索引对不上。repo 那份随本轮报告一起 scoped add。
 
 ## §7 事件驱动重估
 报告内若标注了"下一次财报日期"，该日期触发时必须**新建 `reports/{公司名}/{YYYYMM}/{事件}更新评估/` 目录**（同月重析用 `{YYYYMM}-重析`）重跑，并在新数据包 §一 写"价格截至"重拉价 —— 禁止回写本轮文件、禁止沿用旧价（DVA 教训：$239.88 旧价 vs 实际 $188.69）。
@@ -120,7 +120,7 @@ git push origin main
 
 ```bash
 python ~/.hermes/profiles/fa_assiatant/skills/research/investment-team/scripts/verify_report_move_integrity.py \
-  --repo ~/hermes-agent-invest --baseline HEAD \
+  --repo /home/admin/workspace/invest-analysis --baseline HEAD \
   --old-months 202607,202608,202609,202610,202611,202612 \
   --scan-root reports --exclude-prefix reports/202606,reports/202512
 ```

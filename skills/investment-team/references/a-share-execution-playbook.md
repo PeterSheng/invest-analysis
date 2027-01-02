@@ -10,8 +10,8 @@
 - `search_files(pattern="美亚|002690|Meiyad", target="content")` 对中文/正则组合会**静默返回 `total_count: 0`**——本次仓库里明明有 `reports/202606/美亚光电`、`reports/美亚光电/202607`，仍查不到；后来 README 里出现公司名才发现漏查。
 - 正确做法（在 `execute_code` 内用 `hermes_tools.terminal()`）：
   ```bash
-  ls -d ~/hermes-agent-invest/reports/*/<公司名>* 2>/dev/null
-  grep -rl --include='*.md' '<公司名>' ~/hermes-agent-invest/reports | sort
+  ls -d /home/admin/workspace/invest-analysis/reports/*/<公司名>* 2>/dev/null
+  grep -rl --include='*.md' '<公司名>' /home/admin/workspace/invest-analysis/reports | sort
   ```
 - 第二证据源：`reports/*_四大师评分总表.md` 与 README 的公司/评分清单——判断"是否分析过"不能只看一个目录。
 - 历史留档**只读**：不修改、不覆盖、不追加；新分析按"分析当月"新建 `reports/<公司>/YYYYMM/`，即使分析日期落在别的月份也不复用旧目录。
