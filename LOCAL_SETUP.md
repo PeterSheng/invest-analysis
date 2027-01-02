@@ -19,18 +19,16 @@
 - `scripts/pdftotext.py`：pdftotext 替代脚本（非上游文件）
 - `scripts/tools/`：上游 `tools/` 的副本（ashare_data.py / financial_rigor.py / unified_param_* 等），
   因为 SKILL.md 中引用 `tools/xxx.py` 相对 repo 根目录，单独放 skill 目录便于查找
-## GitHub SSH 凭证（2027-01-02 配置）
+## GitHub SSH 凭证（2027-01-02 配置，已验证可用）
 
 - 用户提供的 32 字节 base64 已还原为 ed25519 私钥：
   `/home/admin/workspace/.gh-ssh/id_ed25519`（0600），公钥 `id_ed25519.pub`
 - 公钥指纹：`SHA256:rjf+UGHJc/TNAjA1yAsgXaxYwXDUhkNfil4YOCLGkYE`
 - 公钥全文：`ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVB/gpFVE1CL50dzxLAtQzX/HGd5//9syjV5XXhLGtN`
-- ⚠️ 该公钥**尚未在 GitHub 侧生效**：`ssh -T git@github.com` 与
-  `git@ssh.github.com:443` 均返回 `Permission denied (publickey)`；
-  以 token 方式（Basic/Bearer）调 API 也是 401。仓库是公开的，所以
-  `git ls-remote` 能成功但只读、匿名，不代表鉴权通过。
-- 处理办法：在 GitHub → repo Settings → Deploy keys 添加上面的公钥（勾选
-  Allow write access），或把该公钥加到账号 SSH keys，之后推送到此仓库可用：
-  `GIT_SSH_COMMAND="ssh -i /home/admin/workspace/.gh-ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/home/admin/workspace/.gh-ssh/known_hosts" git push origin main`
+- 已作为 deploy key 加入仓库 `PeterSheng/invest-analysis`（2027-01-02，`ssh -T git@github.com` 返回
+  `Hi PeterSheng/invest-analysis! You've successfully authenticated`）
+- 仓库已设 `remote.origin.url = git@github.com:PeterSheng/invest-analysis.git` 与
+  `core.sshCommand = ssh -i /home/admin/workspace/.gh-ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/home/admin/workspace/.gh-ssh/known_hosts -o StrictHostKeyChecking=yes`
+  → `git push origin main` 直接可用（本地 `-C` 调用继承该配置）
 - 本机 `/home/admin` 为 root 所有，无法创建 `/home/admin/.ssh`，故密钥放
-  `/home/admin/workspace/.gh-ssh/`；如需全局生效需由所有者写入 ~/.ssh/config。
+  `/home/admin/workspace/.gh-ssh/`；如需全局生效需由所有者写入 ~/.ssh/config
